@@ -115,7 +115,7 @@ export async function generateDocx(formData) {
       alignment: AlignmentType.CENTER,
       spacing: { before: 0, after: 400 },
       children: [new TextRun({
-        text: `菁湖非營利幼兒園　　${new Date().getFullYear()}學年`,
+        text: `袋鼠老師陪你幼教有愛　　${new Date().getFullYear()}學年`,
         size: 20, color: '888888', font: 'Arial Unicode MS'
       })]
     }),

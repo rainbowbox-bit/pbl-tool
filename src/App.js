@@ -378,7 +378,7 @@ function Step4({ data, onChange, ageGroups }) {
 }
 
 // Step 5: 預覽與輸出
-function Step5({ formData, onGenerate, generating, onClearData }) {
+function Step5({ formData, onGenerate, generating, onClearData, docxSuccess, docxError }) {
   const { classInfo, themeContext, domainMapping, learningJourney, assessment } = formData;
   const completedDomains = DOMAIN_ORDER.filter(id => {
     const d = domainMapping?.[id] || {};
@@ -422,6 +422,16 @@ function Step5({ formData, onGenerate, generating, onClearData }) {
         <Btn onClick={onGenerate} disabled={generating} style={{ fontSize: 16, padding: '14px 40px' }}>
           {generating ? '⏳ 產生中…' : '📄 下載 PBL 課程規劃表 (.docx)'}
         </Btn>
+        {docxSuccess && (
+          <div style={{ marginTop: 12, padding: '10px 16px', background: '#E8F5E9', border: '1px solid #A5D6A7', borderRadius: 10, color: '#2E7D32', fontSize: 14, fontWeight: '600' }}>
+            ✓ 文件已下載！
+          </div>
+        )}
+        {docxError && (
+          <div style={{ marginTop: 12, padding: '10px 16px', background: '#FFEBEE', border: '1px solid #FFCDD2', borderRadius: 10, color: '#C62828', fontSize: 13 }}>
+            ⚠ {docxError}
+          </div>
+        )}
         <p style={{ margin: '12px 0 0', fontSize: 13, color: '#888' }}>
           文件將包含六大領域對照表、學習歷程規劃、評量計畫及 AI 顧問建議摘要
         </p>
@@ -459,14 +469,16 @@ export default function App() {
   const [currentStep, setCurrentStep] = useState(() =>
     parseInt(localStorage.getItem('pbl_current_step') || '0', 10)
   );
-  const [apiKey, setApiKey] = useState(() => localStorage.getItem('pbl_anthropic_api_key') || '');
-  const [geminiKey, setGeminiKey] = useState(() => localStorage.getItem('pbl_gemini_api_key') || '');
+  const [apiKey, setApiKey] = useState(() => sessionStorage.getItem('pbl_anthropic_api_key') || '');
+  const [geminiKey, setGeminiKey] = useState(() => sessionStorage.getItem('pbl_gemini_api_key') || '');
   const [showApiModal, setShowApiModal] = useState(false);
   const [aiSuggestions, setAiSuggestions] = useState(() => {
     try { return JSON.parse(localStorage.getItem('pbl_ai_suggestions') || '{}'); }
     catch { return {}; }
   });
   const [generating, setGenerating] = useState(false);
+  const [docxSuccess, setDocxSuccess] = useState(false);
+  const [docxError, setDocxError] = useState('');
 
   const [classInfo, setClassInfo] = useState(() => loadFormData('classInfo', {}));
   const [themeContext, setThemeContext] = useState(() => loadFormData('themeContext', {}));
@@ -481,14 +493,14 @@ export default function App() {
     if (!apiKey) setShowApiModal(true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 持久化 API Keys
+  // 持久化 API Keys（sessionStorage：關閉分頁即清除）
   useEffect(() => {
-    if (apiKey) localStorage.setItem('pbl_anthropic_api_key', apiKey);
-    else localStorage.removeItem('pbl_anthropic_api_key');
+    if (apiKey) sessionStorage.setItem('pbl_anthropic_api_key', apiKey);
+    else sessionStorage.removeItem('pbl_anthropic_api_key');
   }, [apiKey]);
   useEffect(() => {
-    if (geminiKey) localStorage.setItem('pbl_gemini_api_key', geminiKey);
-    else localStorage.removeItem('pbl_gemini_api_key');
+    if (geminiKey) sessionStorage.setItem('pbl_gemini_api_key', geminiKey);
+    else sessionStorage.removeItem('pbl_gemini_api_key');
   }, [geminiKey]);
 
   // 持久化表單資料
@@ -520,8 +532,8 @@ export default function App() {
 
   const handleClearData = () => {
     if (!window.confirm('確定要清除所有課程規劃資料嗎？此動作無法復原。')) return;
-    ['pbl_anthropic_api_key', 'pbl_gemini_api_key', 'pbl_form_data',
-      'pbl_ai_suggestions', 'pbl_current_step'].forEach(k => localStorage.removeItem(k));
+    ['pbl_form_data', 'pbl_ai_suggestions', 'pbl_current_step'].forEach(k => localStorage.removeItem(k));
+    ['pbl_anthropic_api_key', 'pbl_gemini_api_key'].forEach(k => sessionStorage.removeItem(k));
     window.location.reload();
   };
 
@@ -534,10 +546,14 @@ export default function App() {
 
   const handleGenerate = async () => {
     setGenerating(true);
+    setDocxSuccess(false);
+    setDocxError('');
     try {
       await generateDocx(formData);
+      setDocxSuccess(true);
+      setTimeout(() => setDocxSuccess(false), 3000);
     } catch (e) {
-      alert('文件生成失敗：' + e.message);
+      setDocxError('文件生成失敗：' + e.message);
     } finally {
       setGenerating(false);
     }
@@ -561,7 +577,7 @@ export default function App() {
       {/* 頂部標題 */}
       <header style={{ background: 'linear-gradient(135deg, #2D5A52, #4A7C6F)', padding: '20px 24px', color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
-          <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>菁湖非營利幼兒園</div>
+          <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>袋鼠老師陪你幼教有愛</div>
           <h1 style={{ margin: 0, fontSize: 22, fontWeight: '700' }}>🌿 PBL 課程規劃助手</h1>
           <div style={{ fontSize: 12, opacity: 0.7, marginTop: 4 }}>專題式學習 · 六大領域 · 混齡班設計</div>
         </div>
@@ -639,7 +655,7 @@ export default function App() {
           {currentStep === 2 && <Step2 data={domainMapping} onChange={(id, v) => setDomainMapping(p => ({ ...p, [id]: v }))} ageGroups={classInfo?.ageGroups} />}
           {currentStep === 3 && <Step3 data={learningJourney} onChange={(id, v) => setLearningJourney(p => ({ ...p, [id]: v }))} />}
           {currentStep === 4 && <Step4 data={assessment} onChange={(k, v) => setAssessment(p => ({ ...p, [k]: v }))} ageGroups={classInfo?.ageGroups} />}
-          {currentStep === 5 && <Step5 formData={formData} onGenerate={handleGenerate} generating={generating} onClearData={handleClearData} />}
+          {currentStep === 5 && <Step5 formData={formData} onGenerate={handleGenerate} generating={generating} onClearData={handleClearData} docxSuccess={docxSuccess} docxError={docxError} />}
 
           {/* AI 建議框 */}
           {showAI && (

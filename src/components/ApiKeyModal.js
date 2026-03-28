@@ -191,8 +191,8 @@ export default function ApiKeyModal({ apiKey, geminiKey, onSave, onClose }) {
             borderRadius: 12, padding: '12px 16px', marginBottom: 24,
           }}>
             <p style={{ margin: 0, fontSize: 13, color: '#795548', lineHeight: 1.6 }}>
-              🔒 <strong>安全說明：</strong>您的 API Key 僅儲存在您的瀏覽器本機（localStorage），
-              不會上傳至任何伺服器。本工具直接從您的瀏覽器呼叫 API，<strong>請勿在公用電腦使用</strong>。
+              🔒 <strong>安全說明：</strong>您的 API Key 僅暫存在本分頁的 Session 中（sessionStorage），
+              關閉分頁即自動清除，不會上傳至任何伺服器。本工具直接從您的瀏覽器呼叫 API，<strong>請勿在公用電腦使用</strong>。
             </p>
           </div>
 

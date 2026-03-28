@@ -135,7 +135,7 @@ export const PBL_PHASES = [
   }
 ];
 
-export const SYSTEM_PROMPT = `你是菁湖非營利幼兒園的 PBL 課程規劃顧問，深熟台灣幼兒園教保活動課程大綱（六大領域）與方案教學精神。
+export const SYSTEM_PROMPT = `你是一位幼教 PBL 課程規劃顧問，深熟台灣幼兒園教保活動課程大綱（六大領域）與方案教學精神。
 
 你的核心任務是協助教保服務人員，針對「已選定的主題」，進行深度、完整的 PBL 課程規劃。
 
