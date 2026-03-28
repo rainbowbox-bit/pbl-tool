@@ -1,19 +1,14 @@
 // DOCX 生成器 - 使用 docx.js
 import {
   Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
-  AlignmentType, HeadingLevel, BorderStyle, WidthType, ShadingType,
-  VerticalAlign, LevelFormat
+  AlignmentType, BorderStyle, WidthType, ShadingType,
+  VerticalAlign
 } from 'docx';
 import { saveAs } from 'file-saver';
 import { DOMAIN_ORDER, SIX_DOMAINS, PBL_PHASES } from '../data/curriculum';
 
 const border = { style: BorderStyle.SINGLE, size: 1, color: 'AAAAAA' };
 const borders = { top: border, bottom: border, left: border, right: border };
-const noBorders = {
-  top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE },
-  left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE }
-};
-
 const headerShading = { fill: '4A7C6F', type: ShadingType.CLEAR };
 const subHeaderShading = { fill: 'D4EAE6', type: ShadingType.CLEAR };
 const altRowShading = { fill: 'F5FAF9', type: ShadingType.CLEAR };

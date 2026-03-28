@@ -1,5 +1,5 @@
-import React, { useState, useCallback, useEffect } from 'react';
-import { SIX_DOMAINS, DOMAIN_ORDER, PBL_PHASES, AGE_GROUPS } from './data/curriculum';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import { SIX_DOMAINS, DOMAIN_ORDER, PBL_PHASES } from './data/curriculum';
 import { useAI } from './hooks/useAI';
 import { generateDocx } from './utils/docxGenerator';
 import ApiKeyModal from './components/ApiKeyModal';
@@ -504,7 +504,10 @@ export default function App() {
     localStorage.setItem('pbl_current_step', String(currentStep));
   }, [currentStep]);
 
-  const formData = { classInfo, themeContext, domainMapping, learningJourney, assessment, aiSuggestions };
+  const formData = useMemo(
+    () => ({ classInfo, themeContext, domainMapping, learningJourney, assessment, aiSuggestions }),
+    [classInfo, themeContext, domainMapping, learningJourney, assessment, aiSuggestions]
+  );
 
   const validateStep = (step) => {
     if (step === 0) return !!(classInfo.className && classInfo.ageGroups?.length > 0 && classInfo.duration);
